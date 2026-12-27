@@ -1,0 +1,18 @@
+{
+  "name": "chhath-arghya-the-last-light",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A miniature 3D Chhath Puja game: gather five offerings and give arghya to the setting Sun before the last light fades.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  }
+}

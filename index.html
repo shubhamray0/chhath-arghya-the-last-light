@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#061a22" />
+    <meta
+      name="description"
+      content="Chhath: Arghya — The Last Light. A miniature 3D game: gather five offerings on a riverside ghat and give arghya to the setting Sun before the last light fades."
+    />
+    <title>Chhath: Arghya — The Last Light</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23061a22'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffc878'/%3E%3Cg stroke='%23ffc878' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="A 3D riverside ghat at dusk, prepared for the Chhath Puja arghya"></canvas>
+
+    <!-- Loading veil -->
+    <div id="loading" class="loading" role="status" aria-live="polite">
+      <div class="loading-inner">
+        <div class="loading-sun" aria-hidden="true"></div>
+        <p class="loading-title">Lighting the diyas…</p>
+        <p class="loading-sub">Preparing the ghat, the river and four thousand small things</p>
+      </div>
+    </div>
+
+    <!-- In-game HUD -->
+    <header id="hud" class="hud is-hidden">
+      <div class="hud-left">
+        <div class="brand-row">
+          <span class="sun-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="8.5" stroke="currentColor" stroke-width="1.6" />
+              <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M36.7 11.3l-4.2 4.2M15.5 32.5l-4.2 4.2" />
+              </g>
+              <circle cx="24" cy="24" r="2.4" fill="currentColor" />
+            </svg>
+          </span>
+          <div>
+            <p class="brand-kicker">Chhath Puja · Sandhya Arghya</p>
+            <p class="brand-title">The Last Light</p>
+          </div>
+        </div>
+        <p id="objectiveText" class="objective">Gather the five offerings for the soop.</p>
+        <div id="chips" class="chips" aria-label="Offerings gathered"></div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Mute sound" title="Sound (M)">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.6 7.6 0 0 1 0 10.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button id="btnHelp" class="icon-btn" type="button" aria-label="How to play" title="How to play (H)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+            <path d="M9.4 9.5a2.7 2.7 0 1 1 4 2.4c-.9.5-1.4 1-1.4 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <circle cx="12" cy="16.9" r="1" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Arghya ritual bar -->
+    <section id="arghyaBar" class="arghya-bar is-hidden" aria-live="polite">
+      <div class="arghya-head">
+        <p class="eyebrow">Sandhya Arghya</p>
+        <span class="score-now"><b id="offerScore">0</b> pts</span>
+      </div>
+      <div class="light-meter">
+        <div class="light-meter-head"><span>Last light</span><span id="timerText">75s</span></div>
+        <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+      </div>
+      <div class="arghya-foot">
+        <div id="offerPips" class="offer-pips" aria-label="Offerings given">
+          <span class="offer-pip"></span>
+          <span class="offer-pip"></span>
+          <span class="offer-pip"></span>
+        </div>
+        <p id="arghyaHint" class="arghya-hint">Hold to gather water. Release when the ring meets the Sun's halo.</p>
+      </div>
+    </section>
+
+    <!-- Ring that closes around the Sun while the soop fills -->
+    <div id="sunGuide" class="sun-guide is-hidden" aria-hidden="true">
+      <span class="sun-target-ring"></span>
+      <span class="sun-dynamic-ring"></span>
+    </div>
+
+    <!-- Context prompt -->
+    <div id="prompt" class="prompt is-hidden">
+      <span id="promptKey" class="prompt-key">E</span>
+      <span id="promptText">Pick up Thekua</span>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="feedback" class="feedback" aria-live="polite">
+      <span id="feedbackLabel" class="feedback-label"></span>
+      <span id="feedbackScore" class="feedback-score"></span>
+    </div>
+
+    <!-- On-screen controls -->
+    <div id="controls" class="controls is-hidden">
+      <div class="dpad-wrap" id="dpadWrap">
+        <div class="dpad" role="group" aria-label="Move">
+          <span class="dpad-spacer"></span>
+          <button class="dpad-btn" data-dir="up" type="button" aria-label="Move forward">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span class="dpad-spacer"></span>
+          <button class="dpad-btn" data-dir="left" type="button" aria-label="Move left">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span class="dpad-center" aria-hidden="true"></span>
+          <button class="dpad-btn" data-dir="right" type="button" aria-label="Move right">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span class="dpad-spacer"></span>
+          <button class="dpad-btn" data-dir="down" type="button" aria-label="Move back">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span class="dpad-spacer"></span>
+        </div>
+        <p class="key-hints">WASD / Arrows · Move</p>
+      </div>
+
+      <div class="action-wrap">
+        <button id="btnAction" class="action-btn is-dim" type="button" aria-label="Pick up offering">
+          <span id="actionLabel">Pick up</span>
+          <span id="actionKey" class="action-key">E</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title / intro overlay -->
+    <div id="intro" class="overlay intro">
+      <div class="intro-inner">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Chhath Puja · <span lang="hi">संध्या अर्घ्य</span></p>
+        <h1 class="title">
+          <span class="title-main">Chhath</span>
+          <span class="title-sub">Arghya · The Last Light</span>
+        </h1>
+        <div class="title-rule" aria-hidden="true"><span></span></div>
+        <p class="lede">
+          A miniature riverside ghat. Five offerings. One setting Sun. Gather what the soop needs, step into the
+          river, and give your arghya before the light is gone.
+        </p>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <strong class="step-title">Gather</strong>
+            <span class="step-text">Walk the ghat. Pick up thekua, coconut, sugarcane, banana and a lit diya.</span>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <strong class="step-title">Enter the river</strong>
+            <span class="step-text">Carry the full soop down the steps to the golden ring at the water's edge.</span>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <strong class="step-title">Give arghya</strong>
+            <span class="step-text">Hold to fill the soop. Release when the ring meets the Sun's halo. Three offerings before last light.</span>
+          </div>
+        </div>
+
+        <div class="intro-actions">
+          <button id="btnBegin" class="btn btn-primary" type="button">Begin the Offering <span aria-hidden="true">→</span></button>
+          <span class="intro-meta">WASD or on-screen pad · Headphones recommended</span>
+        </div>
+        <p class="intro-foot">A 12-hour solo build · Sandhya Arghya, Kartik Shukla Shashthi</p>
+      </div>
+    </div>
+
+    <!-- Help overlay -->
+    <div id="help" class="overlay modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-card">
+        <p class="eyebrow">How to play</p>
+        <h2 id="helpTitle" class="modal-title">The ghat is yours to wander</h2>
+        <div class="help-grid">
+          <div class="help-item">
+            <strong>Move</strong>
+            <span>WASD or arrow keys. Or hold the pad at the bottom-left with mouse or touch.</span>
+          </div>
+          <div class="help-item">
+            <strong>Pick up</strong>
+            <span>Walk up to a glowing offering. Press E, Enter or the gold button.</span>
+          </div>
+          <div class="help-item">
+            <strong>Give arghya</strong>
+            <span>At the water's edge, hold Space, mouse or the gold button. Release inside the golden ring around the Sun.</span>
+          </div>
+          <div class="help-item">
+            <strong>Score</strong>
+            <span>Perfect release 1000 · good 650 · gentle 300. Three offerings before the last-light timer runs out.</span>
+          </div>
+        </div>
+        <p class="help-note">The timer pauses while this card is open. Press M to mute or unmute the soundscape.</p>
+        <button id="btnHelpClose" class="btn btn-primary" type="button">Return to the ghat</button>
+      </div>
+    </div>
+
+    <!-- Completion / timeout panel -->
+    <div id="panel" class="overlay modal panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div class="panel-card">
+        <span class="panel-sun" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="13" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="32" cy="32" r="4" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M32 5v9M32 50v9M5 32h9M50 32h9M12.8 12.8l6.4 6.4M44.8 44.8l6.4 6.4M51.2 12.8l-6.4 6.4M19.2 44.8l-6.4 6.4" />
+            </g>
+          </svg>
+        </span>
+        <p id="panelEyebrow" class="eyebrow"></p>
+        <h2 id="panelTitle" class="panel-title"></h2>
+        <p id="panelText" class="panel-text"></p>
+        <div id="panelScore" class="panel-score"></div>
+        <div id="panelButtons" class="panel-buttons"></div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="noscript">This game needs JavaScript and WebGL to light the ghat.</div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
